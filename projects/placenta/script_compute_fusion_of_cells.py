@@ -13,10 +13,10 @@ sys.path.append(root_path)
 
 ###################################   PARAMETERS   #########################
 
-pattern_channel_dapi = 'DAPI_'
-pattern_channel_Zo1 = 'ZO1_'
+pattern_channel_dapi = 'DAPI_20x'
+pattern_channel_Zo1 = 'Zo1'
 pattern_channel_mask = 'MASK_'
-pattern_channel_cyto = 'DLX3_'
+pattern_channel_cyto = 'Dlx3 bg'
 
 folder_images = '' # Folder where all your images must be
 
@@ -26,6 +26,7 @@ name_model_level_02 = 'less_defined_model_nuclei_diam_50_ji_0.405.265445'
 
 path_model_nuclei_trained  = 'DAPI_diam50_cyto2.792364' # Complete the full path for this model   #In Windows, place an r before the ''
 
+threshold_cyto_marker = 0.06 # 2025 set: 0.06
 flag_normalize = True # Recommended: True
 flag_gpu = False # True is you have a configured GPU for PyTorch
 flag_has_empty_space = True # Does your image have a space without cells?
@@ -246,9 +247,18 @@ def main():
             if flag_normalize:
                 img_original_Zo1 = functionPercNorm( np.single(img_original_Zo1))
                 img_original_nuclei = functionPercNorm( np.single(img_original_nuclei))
+                filename_Zo1 = os.path.join(folder_output, sample_name + '_Zo1.png')
+                Zo1_bgr = cv2.cvtColor((img_original_Zo1 * 255).astype(np.uint8), cv2.COLOR_RGB2BGR)
+                cv2.imwrite(filename_Zo1, Zo1_bgr)
+                filename_nuclei = os.path.join(folder_output, sample_name + '_nuclei.png')
+                nuclei_bgr = cv2.cvtColor((img_original_nuclei * 255).astype(np.uint8), cv2.COLOR_RGB2BGR)
+                cv2.imwrite(filename_nuclei, nuclei_bgr)
                 if flag_cyto:
                     img_original_cyto = get_one_channel(img_original_cyto)
                     img_original_cyto = functionPercNorm( np.single(img_original_cyto))
+                    filename_cyto = os.path.join(folder_output, sample_name + '_cyto.png')
+                    cyto_bgr = cv2.cvtColor((img_original_cyto * 255).astype(np.uint8), cv2.COLOR_RGB2BGR)
+                    cv2.imwrite(filename_cyto, cyto_bgr)
             
             if not (os.path.isfile(path_model_trained_level_01) and os.path.isfile(path_model_trained_level_04) and os.path.isfile(path_model_nuclei_trained)):
                 print(f"Error: One or more trained models were not found.")
@@ -430,7 +440,7 @@ def main():
             if flag_has_empty_space:
                 if flag_cyto:
                     img_original_cyto_mask = median(img_original_cyto)
-                    img_original_cyto_mask = img_original_cyto_mask > 0.06
+                    img_original_cyto_mask = img_original_cyto_mask > threshold_cyto_marker
                     cells_and_nuclei_mask = img_original_cyto_mask | (img_segmentation_01 > 0) | (img_segmentation_nuclei > 0) | (img_segmentation_04 > 0)
                 
                 # Compute that background
