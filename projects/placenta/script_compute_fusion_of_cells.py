@@ -27,6 +27,7 @@ name_model_level_02 = 'less_defined_model_nuclei_diam_50_ji_0.405.265445'
 path_model_nuclei_trained  = 'DAPI_diam50_cyto2.792364' # Complete the full path for this model   #In Windows, place an r before the ''
 
 threshold_cyto_marker = 0.06 # 2025 set: 0.06 # It has to be between 0 and 1. Divide your 8-bit threshold by 255 and write it here
+median_window_cyto = 10 # in pixels
 flag_normalize = True # Recommended: True
 flag_gpu = False # True is you have a configured GPU for PyTorch
 flag_has_empty_space = True # Does your image have a space without cells?
@@ -439,7 +440,8 @@ def main():
             cells_and_nuclei_mask = (img_segmentation_01 > 0) | (img_segmentation_nuclei > 0) | (img_segmentation_04> 0)
             if flag_has_empty_space:
                 if flag_cyto:
-                    img_original_cyto_mask = median(img_original_cyto)
+                    footprint = np.ones((median_window_cyto, median_window_cyto), dtype=bool)
+                    img_original_cyto_mask = median(img_original_cyto, footprint = footprint)
                     img_original_cyto_mask = img_original_cyto_mask > threshold_cyto_marker
                     cells_and_nuclei_mask = img_original_cyto_mask | (img_segmentation_01 > 0) | (img_segmentation_nuclei > 0) | (img_segmentation_04 > 0)
                 
