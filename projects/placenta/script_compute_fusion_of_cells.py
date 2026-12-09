@@ -26,7 +26,7 @@ name_model_level_02 = 'less_defined_model_nuclei_diam_50_ji_0.405.265445'
 
 path_model_nuclei_trained  = 'DAPI_diam50_cyto2.792364' # Complete the full path for this model   #In Windows, place an r before the ''
 
-threshold_cyto_marker = 0.06 # 2025 set: 0.06
+threshold_cyto_marker = 0.06 # 2025 set: 0.06 # It has to be between 0 and 1. Divide your 8-bit threshold by 255 and write it here
 flag_normalize = True # Recommended: True
 flag_gpu = False # True is you have a configured GPU for PyTorch
 flag_has_empty_space = True # Does your image have a space without cells?
